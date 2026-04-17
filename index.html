@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini CRM - Système de Gestion de Clients</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="sidebar-logo">
+                    <i class="fas fa-chart-line"></i>
+                    Mini CRM
+                </h1>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="#dashboard" class="nav-link active">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Tableau de Bord</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#clients" class="nav-link">
+                            <i class="fas fa-users"></i>
+                            <span>Clients</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#add-client" class="nav-link">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Ajouter Client</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="exportData()">
+                            <i class="fas fa-download"></i>
+                            <span>Exporter</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Administrateur</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Mobile Sidebar Overlay -->
+        <div class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="header">
+                <div class="header-content">
+                    <button class="sidebar-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 class="page-title">Tableau de Bord</h2>
+                </div>
+            </header>
+
+            <main class="main">
+                <div class="container">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="dashboard-section">
+                <h2 class="section-title">Tableau de Bord</h2>
+                
+                <!-- Statistics Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-number" id="totalClients">0</h3>
+                            <p class="stat-label">Total Clients</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-number" id="conversionRate">0%</h3>
+                            <p class="stat-label">Taux de Conversion</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-number" id="newClients">0</h3>
+                            <p class="stat-label">Nouveaux Clients</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-number" id="recentActivity">0</h3>
+                            <p class="stat-label">Activité Récente</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts Section -->
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Répartition des Statuts</h3>
+                        <canvas id="statusChart" width="400" height="200"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3 class="chart-title">Sources des Clients</h3>
+                        <canvas id="sourceChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section Clients -->
+            <section id="clients" class="clients-section">
+                <h2 class="section-title">Liste des Clients</h2>
+                
+                <!-- Filtres -->
+                <div class="filters">
+                    <select class="filter-select" id="statusFilter">
+                        <option value="all">Tous les statuts</option>
+                        <option value="nouveau">Nouveau</option>
+                        <option value="contacte">Contacté</option>
+                        <option value="converti">Converti</option>
+                    </select>
+                    <select class="filter-select" id="sourceFilter">
+                        <option value="all">Toutes les sources</option>
+                        <option value="site-web">Site Web</option>
+                        <option value="recommandation">Recommandation</option>
+                        <option value="linkedin">LinkedIn</option>
+                        <option value="autre">Autre</option>
+                    </select>
+                    <div class="search-container">
+                        <input type="text" class="search-input" id="searchInput" placeholder="Rechercher un client...">
+                        <div class="search-suggestions" id="searchSuggestions"></div>
+                    </div>
+                </div>
+
+                <!-- Tableau des clients -->
+                <div class="table-container">
+                    <table class="clients-table">
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Email</th>
+                                <th>Téléphone</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientsTableBody">
+                            <!-- Les clients seront ajoutés ici dynamiquement -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section Ajout Client -->
+            <section id="add-client" class="add-client-section">
+                <h2 class="section-title">Ajouter un Client</h2>
+                
+                <form class="client-form" id="clientForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nom">Nom complet *</label>
+                            <input type="text" id="nom" name="nom" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email *</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="telephone">Téléphone</label>
+                            <input type="tel" id="telephone" name="telephone">
+                        </div>
+                        <div class="form-group">
+                            <label for="statut">Statut *</label>
+                            <select id="statut" name="statut" required>
+                                <option value="nouveau">Nouveau</option>
+                                <option value="contacte">Contacté</option>
+                                <option value="converti">Converti</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="entreprise">Entreprise</label>
+                            <input type="text" id="entreprise" name="entreprise">
+                        </div>
+                        <div class="form-group">
+                            <label for="source">Source</label>
+                            <select id="source" name="source">
+                                <option value="site-web">Site Web</option>
+                                <option value="recommandation">Recommandation</option>
+                                <option value="linkedin">LinkedIn</option>
+                                <option value="autre">Autre</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">Notes</label>
+                        <textarea id="notes" name="notes" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            Ajouter le client
+                        </button>
+                        <button type="reset" class="btn btn-secondary">
+                            <i class="fas fa-undo"></i>
+                            Réinitialiser
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </section>
+        </div>
+    </main>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
